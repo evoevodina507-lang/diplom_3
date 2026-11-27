@@ -1,14 +1,26 @@
 
 from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
+from constants import BASE_URL, FEED_URL
 
 from selenium.webdriver.support import expected_conditions as EC
 
 
 class MainPage(BasePage):
 
+    def open_home_page(self):
+        self.driver.get(BASE_URL)
+
+    def open_order_feed_page(self):
+        self.driver.get(FEED_URL)
+
     def click_constructor(self):
         self.click_element(MainPageLocators.CONSTRUCTOR_BUTTON)
+
+    def is_constructor_opened(self):
+        return self.wait.until(
+            EC.url_contains("stellarburgers")
+        )
 
     def click_order_feed(self):
         self.click_element(MainPageLocators.ORDER_FEED_BUTTON)
@@ -18,6 +30,20 @@ class MainPage(BasePage):
 
     def close_modal(self):
         self.click_element(MainPageLocators.MODAL_CLOSE_BUTTON)
+
+    def is_modal_opened(self):
+        return self.wait.until(
+            EC.visibility_of_element_located(
+                MainPageLocators.MODAL_TITLE
+            )
+        ).is_displayed()
+
+    def is_modal_closed(self):
+        return self.wait.until(
+            EC.invisibility_of_element_located(
+                MainPageLocators.MODAL_TITLE
+            )
+        )
 
     def get_ingredient_counter(self):
         counter = self.wait.until(
@@ -48,14 +74,6 @@ class MainPage(BasePage):
                     return True
 
         return False
-
-    def is_modal_opened(self):
-        try:
-            return self.find_element(
-                MainPageLocators.MODAL_TITLE
-            ).is_displayed()
-        except Exception:
-            return False
 
     def login_user(self, email, password):
         from locators.login_page_locators import LoginPageLocators
